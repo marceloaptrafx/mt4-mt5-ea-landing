@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom MT4 / MT5 Expert Advisor Development</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-soft: #111a2e;
+      --card: rgba(255,255,255,0.08);
+      --card-border: rgba(255,255,255,0.12);
+      --text: #ecf3ff;
+      --muted: #b7c4df;
+      --primary: #4f8cff;
+      --secondary: #6fe3c1;
+      --accent: #ffcf5a;
+      --danger: #ff8f8f;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 22px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(79,140,255,0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(111,227,193,0.14), transparent 24%),
+        linear-gradient(180deg, #0a1120 0%, #0f1930 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 13, 25, 0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #08111f;
+      font-size: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav a:hover { color: white; }
+
+    .hero {
+      padding: 78px 0 42px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-copy,
+    .hero-panel,
+    .card,
+    .spec-card,
+    .process-card,
+    .contact-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-copy::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(79,140,255,0.28), transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 760px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #76a5ff);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+    }
+
+    .hero-panel {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .stat .value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: var(--muted);
+    }
+
+    .icon {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: rgba(111,227,193,0.12);
+      color: var(--secondary);
+      border: 1px solid rgba(111,227,193,0.18);
+    }
+
+    section {
+      padding: 18px 0 42px;
+    }
+
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 3vw, 38px);
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      padding: 24px;
+      height: 100%;
+    }
+
+    .card h3,
+    .spec-card h3,
+    .process-card h3,
+    .contact-box h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .card p,
+    .spec-card p,
+    .process-card p,
+    .contact-box p,
+    .spec-card li,
+    .process-card li {
+      color: var(--muted);
+    }
+
+    .mini-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mini-title span:last-child {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .spec-card {
+      padding: 24px;
+    }
+
+    .spec-card ul,
+    .process-card ol {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .highlight {
+      color: white;
+      font-weight: 700;
+    }
+
+    .process-card {
+      padding: 28px;
+    }
+
+    .process-card ol li {
+      margin-bottom: 12px;
+    }
+
+    .contact-box {
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+    }
+
+    .footer {
+      padding: 26px 0 40px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: rgba(255,207,90,0.08);
+      border-radius: 12px;
+      color: #f6df9f;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .contact-box,
+      .grid-3,
+      .grid-2,
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { align-items: flex-start; }
+      .nav { display: none; }
+      .hero { padding-top: 44px; }
+      .hero-copy, .hero-panel, .card, .spec-card, .process-card, .contact-box { padding: 20px; }
+      .stats { grid-template-columns: 1fr; }
+      .hero-copy p { font-size: 16px; }
+    }
+      .hero-copy, .hero-panel, .card, .spec-card, .process-card, .contact-box { padding: 20px; }
+      .stats { grid-template-columns: 1fr; }
+      .hero-copy p { font-size: 16px; }
+    }
+  
+    /* Profile header enhancements */
+    .profile-header { display:flex; align-items:center; gap:15px; margin-bottom:15px; }
+    .avatar-large {
+      width:78px; height:78px; border-radius:50%; object-fit:cover;
+      border:2px solid rgba(255,255,255,0.25);
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .avatar-large:hover {
+      transform: scale(1.08);
+      box-shadow: 0 18px 40px rgba(79,140,255,0.45);
+      filter: saturate(1.1);
+    }
+    .name { font-size: 22px; font-weight: 800; letter-spacing: .2px; }
+    .subtitle { font-size:14px; color: var(--muted); }
+    .badge {
+      display:inline-flex; align-items:center; gap:6px;
+      margin-top:6px; padding:6px 10px; border-radius:999px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color:#08111f; font-size:12px; font-weight:800;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">⚡</div>
+        <div>
+          <div>Custom MT4 / MT5 Development</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:400;">Professional Expert Advisor & Indicator Programming</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#specification">Specification</a>
+        <a href="#process">Process</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">💼 Trusted MetaTrader Development Service</div>
+          <div class="profile-header">
+            <img src="profile_logo_.webp" alt="Marcelo Marques Pereira" class="avatar-large">
+            <div>
+              <div class="name">Marcelo Marques Pereira</div>
+              <div class="subtitle">MT4 / MT5 Developer • 17+ Years Programming</div>
+              <div class="badge">⭐ Top Rated Developer</div>
+            </div>
+          </div>
+          <h1>Turn Your Trading Strategy Into a Professional MT4 / MT5 Expert Advisor</h1>
+          <p>
+            I provide custom <strong>MetaTrader 4 and MetaTrader 5</strong> development for traders who need a reliable, well-structured, and fully tailored solution. From simple entry logic to advanced trade management, grid systems, dashboards, and multi-symbol automation, your project is built with real trading logic in mind.
+          </p>
+          
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#">📩 Request a Quote</a>
+            <a class="btn btn-secondary" href="#">🧾 View Specification Guide</a>
+          </div>
+          <div class="note">
+            Clear project specifications save time, reduce revisions, and lead to a more accurate final EA.
+          </div>
+        </div>
+
+        <aside class="hero-panel">
+          <div class="stats">
+            <div class="stat">
+              <div class="label">Programming Experience</div>
+              <div class="value">17+ Years</div>
+            </div>
+            <div class="stat">
+              <div class="label">Live Trading Experience</div>
+              <div class="value">7+ Years</div>
+            </div>
+            <div class="stat">
+              <div class="label">Track Record</div>
+              <div class="value">Top Rated</div>
+            </div>
+            <div class="stat">
+              <div class="label">Projects Delivered</div>
+              <div class="value">Thousands</div>
+            </div>
+          </div>
+
+          <ul class="checklist">
+            <li><span class="icon">✅</span><span>Custom Expert Advisors, indicators, scripts, utilities, and advanced trading tools.</span></li>
+            <li><span class="icon">🧠</span><span>Practical knowledge from both the coding side and the trading side.</span></li>
+            <li><span class="icon">🔧</span><span>Support for new projects, upgrades, bug fixes, optimization, and platform migration from MT4 to MT5.</span></li>
+            <li><span class="icon">🤝</span><span>Focused on long-term cooperation and professional communication throughout the project.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why Work With Me</h2>
+          <p>I translate your trading strategy into precise and reliable MT4 / MT5 code, following your exact specifications and logic.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="mini-title"><span class="icon">📊</span><span>Real Trading Perspective</span></div>
+            <p>Your EA is developed with awareness of live-market behavior, execution issues, broker differences, and practical money management concerns.</p>
+          </article>
+          <article class="card">
+            <div class="mini-title"><span class="icon">💻</span><span>Professional MQL Coding</span></div>
+            <p>Clean, efficient, and organized MT4 / MT5 code with strong emphasis on stability, readability, testing, and maintainability.</p>
+          </article>
+          <article class="card">
+            <div class="mini-title"><span class="icon">🚀</span><span>From Simple to Complex</span></div>
+            <p>Whether your project is a small automation tool or a large multi-layer EA, the solution is built to match the actual complexity of your strategy.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="container">
+        <div class="section-head">
+          <h2>🧩 Development Services</h2>
+          <p>Common project types I can help with.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card">
+            <div class="mini-title"><span class="icon">🤖</span><span>Expert Advisors</span></div>
+            <ul>
+              <li>Trend, breakout, reversal, scalping, basket, hedge, grid, and martingale systems</li>
+              <li>Single-symbol or multi-symbol robots</li>
+              <li>Multi-timeframe logic and advanced trade filters</li>
+              <li>Custom dashboards, panels, and on-chart controls</li>
+            </ul>
+          </article>
+          <article class="card">
+            <div class="mini-title"><span class="icon">📈</span><span>Indicators & Tools</span></div>
+            <ul>
+              <li>Custom indicators and visual tools</li>
+              <li>Signal scanners and monitoring panels</li>
+              <li>Risk management and position sizing utilities</li>
+              <li>Trade copiers and alert systems</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="specification">
+      <div class="container">
+        <div class="section-head">
+          <h2>🧾 EA Specification Guide</h2>
+          <p>To receive an accurate quote and avoid misunderstandings, please describe your project using the structure below.</p>
+        </div>
+
+        <div class="spec-grid">
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">🎯</span><span>1. Strategy Overview</span></div>
+            <p>Describe the core idea behind your system.</p>
+            <ul>
+              <li>What type of strategy is it?</li>
+              <li>Which symbols or markets will be traded?</li>
+              <li>Which timeframe(s) should be used?</li>
+              <li>Is it based on indicators, price action, or both?</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">⚙️</span><span>2. External Inputs</span></div>
+            <p>List all parameters that should remain adjustable in the EA.</p>
+            <ul>
+              <li>Lot size or risk-based sizing</li>
+              <li>Stop Loss and Take Profit</li>
+              <li>Indicator periods and levels</li>
+              <li>Trading sessions, spread filters, slippage, magic number</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">📥</span><span>3. Entry Rules</span></div>
+            <p>Explain exactly what must happen before a Buy or Sell is triggered.</p>
+            <ul>
+              <li>Indicators involved</li>
+              <li>Crossovers, candle conditions, pattern confirmation</li>
+              <li>Price position relative to moving averages, zones, levels, etc.</li>
+              <li>Any higher timeframe confirmation</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">📤</span><span>4. Exit Rules</span></div>
+            <p>Describe how trades should be closed.</p>
+            <ul>
+              <li>Fixed SL / TP</li>
+              <li>Opposite signal</li>
+              <li>Trailing stop or break-even logic</li>
+              <li>Time-based close or special emergency close rules</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">🟢</span><span>5. First Order Setup</span></div>
+            <p>Define how the initial trade of a cycle should be opened.</p>
+            <ul>
+              <li>Market order or pending order</li>
+              <li>Lot size method</li>
+              <li>Initial SL / TP values</li>
+              <li>Special conditions before the first order is allowed</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">🔁</span><span>6. Additional Orders</span></div>
+            <p>If your strategy uses multiple trades, specify the full sequence logic.</p>
+            <ul>
+              <li>When to add a new position</li>
+              <li>Distance between positions</li>
+              <li>Maximum number of trades</li>
+              <li>Lot progression or multiplier rules</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">🧠</span><span>7. Trade Management</span></div>
+            <p>Describe what should happen after the trade is already open.</p>
+            <ul>
+              <li>Trailing stop behavior</li>
+              <li>Move to break-even after X pips</li>
+              <li>Partial close rules</li>
+              <li>Profit locking or time-based adjustments</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">🛑</span><span>8. Global Closing Rules</span></div>
+            <p>Explain whether the EA should manage multiple trades together.</p>
+            <ul>
+              <li>Close all on opposite signal?</li>
+              <li>Close all when basket profit reaches target?</li>
+              <li>Allow manual intervention?</li>
+              <li>Expiration for pending orders?</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">📺</span><span>9. Visuals & Alerts</span></div>
+            <p>Tell me what information should be visible or sent as alerts.</p>
+            <ul>
+              <li>On-chart text, arrows, zones, panels, or dashboard</li>
+              <li>Experts log messages</li>
+              <li>Push, email, or Telegram alerts</li>
+              <li>Special buttons or controls on the chart</li>
+            </ul>
+          </article>
+
+          <article class="spec-card">
+            <div class="mini-title"><span class="icon">📎</span><span>10. Supporting Files</span></div>
+            <p>You can attach any material that helps clarify the request.</p>
+            <ul>
+              <li>PDF, DOC, TXT, screenshots, or diagrams</li>
+              <li>Existing MQ4 / MQ5 source code</li>
+              <li>Indicator files or templates</li>
+              <li>Examples of entries, exits, or expected behavior</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="container">
+        <div class="section-head">
+          <h2>🛠️ Development Process</h2>
+          <p>A professional workflow helps keep the project clear and efficient from the start.</p>
+        </div>
+        <div class="process-card">
+          <ol>
+            <li><span class="highlight">Strategy Analysis:</span> I review the idea, check for missing details, and confirm how the logic should behave in practice.</li>
+            <li><span class="highlight">Professional Development:</span> The code is written with attention to structure, flexibility, and platform-specific details for MT4 or MT5.</li>
+            <li><span class="highlight">Testing & Refinement:</span> The logic is validated, adjusted where needed, and prepared for more reliable use.</li>
+            <li><span class="highlight">Delivery & Support:</span> You receive the final files along source code after the paymet is released</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="container">
+        <div class="contact-box">
+          <div>
+            <h3>📩 Ready to Discuss Your EA Project?</h3>
+            <p>
+              Send your trading idea, screenshots, indicator files, or any notes you already have. Even if your strategy is not fully organized yet, I can help you structure it into a clear development plan.
+            </p>
+            <div class="contact-list">
+              <div class="contact-item">
+                <span class="icon">📝</span>
+                <div><strong>Best first step:</strong><br />Send a written specification using the sections above.</div>
+              </div>
+              <div class="contact-item">
+                <span class="icon">📷</span>
+                <div><strong>Helpful attachments:</strong><br />Screenshots with marked entries and exits often speed up the project discussion.</div>
+              </div>
+              <div class="contact-item">
+                <span class="icon">🔍</span>
+                <div><strong>Project review:</strong><br />Once I review the logic, I can provide a more accurate quote and estimate.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="padding:22px;">
+            <div class="mini-title"><span class="icon">🌟</span><span>What You Can Expect</span></div>
+            <ul>
+              <li>Professional communication</li>
+              <li>Attention to detail</li>
+              <li>Clear technical alignment</li>
+              <li>Reliable MT4 / MT5 development</li>
+            </ul>
+            <div class="note" style="margin-top:18px;">
+              The more detailed the strategy description, the smoother the development process will be.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Custom MetaTrader development for traders who value precision, clarity, and dependable execution.
+    </div>
+  </footer>
+</body>
+</html>
